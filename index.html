@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tómbola Virtual</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px;
+    }
+    h1 { margin-bottom: 16px; }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 32px;
+      align-items: flex-start;
+      justify-content: center;
+      max-width: 900px;
+      width: 100%;
+    }
+    .wheel-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 15px solid transparent;
+      border-right: 15px solid transparent;
+      border-top: 28px solid #f43f5e;
+      position: absolute;
+      top: -10px;
+      z-index: 10;
+    }
+    canvas {
+      border-radius: 50%;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      background: #1e293b;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 280px;
+    }
+    textarea {
+      width: 100%;
+      height: 220px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      resize: vertical;
+      font-size: 14px;
+    }
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    #spinBtn { background: #10b981; color: #fff; }
+    #updateBtn { background: #3b82f6; color: #fff; }
+    #winner {
+      margin-top: 16px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #fbbf24;
+      min-height: 30px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎡 Tómbola Virtual</h1>
+  <div class="container">
+    <div class="wheel-wrapper">
+      <div class="pointer"></div>
+      <canvas id="wheel" width="380" height="380"></canvas>
+      <div id="winner"></div>
+    </div>
+
+    <div class="controls">
+      <label for="itemsInput">Participantes (uno por línea):</label>
+      <textarea id="itemsInput">Ana
+Carlos
+Valentina
+Diego
+Sofía
+Mateo</textarea>
+      <button id="updateBtn">Actualizar tómbola</button>
+      <button id="spinBtn">¡Girar!</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('wheel');
+    const ctx = canvas.getContext('2d');
+    const input = document.getElementById('itemsInput');
+    const updateBtn = document.getElementById('updateBtn');
+    const spinBtn = document.getElementById('spinBtn');
+    const winnerDiv = document.getElementById('winner');
+
+    const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+    let items = [];
+    let currentAngle = 0;
+    let isSpinning = false;
+
+    function getItems() {
+      return input.value
+        .split('\n')
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function drawWheel() {
+      const size = canvas.width;
+      const center = size / 2;
+      const radius = center - 5;
+      ctx.clearRect(0, 0, size, size);
+
+      if (items.length === 0) return;
+
+      const sliceAngle = (2 * Math.PI) / items.length;
+
+      items.forEach((item, i) => {
+        const start = currentAngle + i * sliceAngle;
+        const end = start + sliceAngle;
+
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 16px system-ui, sans-serif';
+        ctx.fillText(item.slice(0, 18), radius - 18, 6);
+        ctx.restore();
+      });
+    }
+
+    function spin() {
+      if (isSpinning || items.length === 0) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      winnerDiv.textContent = '';
+
+      const spinDuration = 4000;
+      const extraSpins = 5 + Math.random() * 5;
+      const startAngle = currentAngle;
+      const targetAngle = startAngle + extraSpins * 2 * Math.PI;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / spinDuration, 1);
+        // Desaceleración suave (ease-out)
+        const eased = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * eased;
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentAngle %= 2 * Math.PI;
+          const sliceAngle = (2 * Math.PI) / items.length;
+          // La flecha apunta arriba (-PI / 2)
+          const pointerAngle = (3 * Math.PI / 2 - currentAngle + 2 * Math.PI) % (2 * Math.PI);
+          const winnerIndex = Math.floor(pointerAngle / sliceAngle) % items.length;
+          winnerDiv.textContent = `🏆 Ganador: ${items[winnerIndex]}`;
+          isSpinning = false;
+          spinBtn.disabled = false;
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    updateBtn.addEventListener('click', () => {
+      if (isSpinning) return;
+      items = getItems();
+      winnerDiv.textContent = '';
+      drawWheel();
+    });
+
+    spinBtn.addEventListener('click', spin);
+
+    items = getItems();
+    drawWheel();
+  </script>
+</body>
+</html>
