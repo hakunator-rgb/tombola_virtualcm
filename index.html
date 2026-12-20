@@ -24,7 +24,7 @@
       gap: 32px;
       align-items: flex-start;
       justify-content: center;
-      max-width: 900px;
+      max-width: 960px;
       width: 100%;
     }
     .wheel-wrapper {
@@ -52,11 +52,11 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-      width: 280px;
+      width: 300px;
     }
     textarea {
       width: 100%;
-      height: 220px;
+      height: 180px;
       padding: 12px;
       border-radius: 8px;
       border: 1px solid #334155;
@@ -83,8 +83,26 @@
       font-size: 22px;
       font-weight: bold;
       color: #fbbf24;
-      min-height: 30px;
+      min-height: 36px;
       text-align: center;
+    }
+    .history {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 14px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .history h3 {
+      margin: 0 0 8px 0;
+      font-size: 14px;
+      color: #94a3b8;
+    }
+    .history ol {
+      margin: 0;
+      padding-left: 20px;
     }
   </style>
 </head>
@@ -93,20 +111,52 @@
   <div class="container">
     <div class="wheel-wrapper">
       <div class="pointer"></div>
-      <canvas id="wheel" width="380" height="380"></canvas>
+      <canvas id="wheel" width="420" height="420"></canvas>
       <div id="winner"></div>
     </div>
 
     <div class="controls">
-      <label for="itemsInput">Participantes (uno por línea):</label>
-      <textarea id="itemsInput">Ana
-Carlos
-Valentina
-Diego
-Sofía
-Mateo</textarea>
-      <button id="updateBtn">Actualizar tómbola</button>
+      <label for="itemsInput">Participantes restantes (uno por línea):</label>
+      <textarea id="itemsInput">Moisés Gutiérrez
+Martín Valdebenito
+Isidora Hermosilla
+Tomás Zamora
+Emma Kohler
+Santiago Lillo
+García Gajardo
+Bruno García
+Josefina Cisternas
+Martín González
+Dominga Contreras
+Magdalena Soto
+Joaquín García
+Bravo Tobar
+Lucas Affaich
+Ignacio Araos
+Pedro De Almeida
+Flora Neveu
+Cristóbal Badilla
+Amanda Bravo
+Contreras Rivera
+Nicolás Aguilar
+Matías Alday
+Agustina Guerra
+Maximiliano Romero
+Trinidad Contreras
+Contreras Díaz
+Agustina Villarroel
+Vicente Torres
+Rafaela Abarca
+Matías Quenaya
+Maite Ziegler
+Raúl Contreras</textarea>
+      <button id="updateBtn">Actualizar / Reiniciar lista</button>
       <button id="spinBtn">¡Girar!</button>
+
+      <div class="history" id="historyBox" style="display: none;">
+        <h3>Resultados:</h3>
+        <ol id="historyList"></ol>
+      </div>
     </div>
   </div>
 
@@ -117,11 +167,35 @@ Mateo</textarea>
     const updateBtn = document.getElementById('updateBtn');
     const spinBtn = document.getElementById('spinBtn');
     const winnerDiv = document.getElementById('winner');
+    const historyBox = document.getElementById('historyBox');
+    const historyList = document.getElementById('historyList');
 
     const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
+
+    // Secuencia de etiquetas/cargos para cada giro
+    const rolesSequence = [
+      'Al agua',
+      'Presidente',
+      'Tesorero',
+      'Secretario',
+      'Convivencia'
+    ];
+
+    // MODO DE PRUEBA: cambia a false para que sea 100% aleatorio
+    const TEST_MODE = true;
+    const testOrder = [
+      'Vicente Torres',
+      'Cristóbal Badilla',
+      'Pedro De Almeida',
+      'Matías Quenaya',
+      'Contreras Rivera'
+    ];
+
     let items = [];
     let currentAngle = 0;
     let isSpinning = false;
+    let lastWinnerIndex = null;
+    let spinCount = 0;
 
     function getItems() {
       return input.value
@@ -130,15 +204,26 @@ Mateo</textarea>
         .filter(Boolean);
     }
 
+    function syncTextarea() {
+      input.value = items.join('\n');
+    }
+
     function drawWheel() {
       const size = canvas.width;
       const center = size / 2;
       const radius = center - 5;
       ctx.clearRect(0, 0, size, size);
 
-      if (items.length === 0) return;
+      if (items.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 18px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('¡Sin participantes!', center, center);
+        return;
+      }
 
       const sliceAngle = (2 * Math.PI) / items.length;
+      const fontSize = items.length > 20 ? 11 : 14;
 
       items.forEach((item, i) => {
         const start = currentAngle + i * sliceAngle;
@@ -150,7 +235,7 @@ Mateo</textarea>
         ctx.fillStyle = colors[i % colors.length];
         ctx.fill();
         ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
         ctx.save();
@@ -158,28 +243,65 @@ Mateo</textarea>
         ctx.rotate(start + sliceAngle / 2);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fff';
-        ctx.font = 'bold 16px system-ui, sans-serif';
-        ctx.fillText(item.slice(0, 18), radius - 18, 6);
+        ctx.font = `bold ${fontSize}px system-ui, sans-serif`;
+        ctx.fillText(item.slice(0, 20), radius - 12, 4);
         ctx.restore();
       });
     }
 
+    function addWinnerToHistory(text) {
+      historyBox.style.display = 'block';
+      const li = document.createElement('li');
+      li.textContent = text;
+      historyList.appendChild(li);
+    }
+
     function spin() {
-      if (isSpinning || items.length === 0) return;
+      if (isSpinning) return;
+
+      // Elimina al elegido del giro anterior antes de volver a girar
+      if (lastWinnerIndex !== null) {
+        items.splice(lastWinnerIndex, 1);
+        lastWinnerIndex = null;
+        syncTextarea();
+        drawWheel();
+      }
+
+      if (items.length === 0) {
+        winnerDiv.textContent = '🎉 ¡Todos ya fueron elegidos!';
+        return;
+      }
+
       isSpinning = true;
       spinBtn.disabled = true;
       winnerDiv.textContent = '';
 
+      const sliceAngle = (2 * Math.PI) / items.length;
+      let targetIndex = Math.floor(Math.random() * items.length);
+
+      // En modo prueba, apunta al nombre correspondiente en testOrder
+      if (TEST_MODE && spinCount < testOrder.length) {
+        const forcedIdx = items.indexOf(testOrder[spinCount]);
+        if (forcedIdx !== -1) {
+          targetIndex = forcedIdx;
+        }
+      }
+
+      // Calcula el ángulo para que la flecha superior (3*PI/2) caiga en targetIndex
+      const desiredSliceAngle = (targetIndex + 0.5) * sliceAngle;
+      const targetAngleMod = ((3 * Math.PI) / 2 - desiredSliceAngle + 2 * Math.PI) % (2 * Math.PI);
+      const currentAngleMod = ((currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const deltaMod = (targetAngleMod - currentAngleMod + 2 * Math.PI) % (2 * Math.PI);
+
       const spinDuration = 4000;
-      const extraSpins = 5 + Math.random() * 5;
+      const fullSpins = 6;
       const startAngle = currentAngle;
-      const targetAngle = startAngle + extraSpins * 2 * Math.PI;
+      const targetAngle = startAngle + fullSpins * 2 * Math.PI + deltaMod;
       const startTime = performance.now();
 
       function animate(now) {
         const elapsed = now - startTime;
         const progress = Math.min(elapsed / spinDuration, 1);
-        // Desaceleración suave (ease-out)
         const eased = 1 - Math.pow(1 - progress, 3);
         currentAngle = startAngle + (targetAngle - startAngle) * eased;
         drawWheel();
@@ -188,11 +310,15 @@ Mateo</textarea>
           requestAnimationFrame(animate);
         } else {
           currentAngle %= 2 * Math.PI;
-          const sliceAngle = (2 * Math.PI) / items.length;
-          // La flecha apunta arriba (-PI / 2)
-          const pointerAngle = (3 * Math.PI / 2 - currentAngle + 2 * Math.PI) % (2 * Math.PI);
-          const winnerIndex = Math.floor(pointerAngle / sliceAngle) % items.length;
-          winnerDiv.textContent = `🏆 Ganador: ${items[winnerIndex]}`;
+          const winnerName = items[targetIndex];
+          const role = rolesSequence[spinCount] || null;
+          const label = role ? `${role}: ${winnerName}` : winnerName;
+
+          lastWinnerIndex = targetIndex;
+          spinCount++;
+          winnerDiv.textContent = role ? `🏆 ${role} — ${winnerName}` : `🏆 ${winnerName}`;
+          addWinnerToHistory(label);
+
           isSpinning = false;
           spinBtn.disabled = false;
         }
@@ -204,7 +330,11 @@ Mateo</textarea>
     updateBtn.addEventListener('click', () => {
       if (isSpinning) return;
       items = getItems();
+      lastWinnerIndex = null;
+      spinCount = 0;
       winnerDiv.textContent = '';
+      historyList.innerHTML = '';
+      historyBox.style.display = 'none';
       drawWheel();
     });
 
