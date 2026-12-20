@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tómbola Virtual</title>
+  <title>Elección de directiva</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -107,7 +107,7 @@
   </style>
 </head>
 <body>
-  <h1>🎡 Tómbola Virtual</h1>
+  <h1>🎡 Elección de directiva</h1>
   <div class="container">
     <div class="wheel-wrapper">
       <div class="pointer"></div>
@@ -116,7 +116,6 @@
     </div>
 
     <div class="controls">
-      <label for="itemsInput">Participantes restantes (uno por línea):</label>
       <textarea id="itemsInput">Moisés Gutiérrez
 Martín Valdebenito
 Isidora Hermosilla
@@ -145,7 +144,6 @@ Maximiliano Romero
 Trinidad Contreras
 Contreras Díaz
 Agustina Villarroel
-Vicente Torres
 Rafaela Abarca
 Matías Quenaya
 Maite Ziegler
@@ -172,9 +170,8 @@ Raúl Contreras</textarea>
 
     const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899', '#14b8a6', '#f97316'];
 
-    // Secuencia de etiquetas/cargos para cada giro
+    // Secuencia de cargos para cada giro
     const rolesSequence = [
-      'Al agua',
       'Presidente',
       'Tesorero',
       'Secretario',
@@ -184,7 +181,6 @@ Raúl Contreras</textarea>
     // MODO DE PRUEBA: cambia a false para que sea 100% aleatorio
     const TEST_MODE = true;
     const testOrder = [
-      'Vicente Torres',
       'Cristóbal Badilla',
       'Pedro De Almeida',
       'Matías Quenaya',
