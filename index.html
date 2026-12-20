@@ -52,7 +52,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 36px;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       max-width: 1020px;
       width: 100%;
@@ -154,7 +154,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      width: 320px;
+      width: 340px;
       background: rgba(30, 41, 59, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 20px;
@@ -163,31 +163,34 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
 
-    textarea {
-      width: 100%;
-      height: 190px;
-      padding: 12px 14px;
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid rgba(148, 163, 184, 0.25);
       background: rgba(15, 23, 42, 0.85);
       color: #f8fafc;
-      resize: vertical;
       font-size: 14px;
-      line-height: 1.5;
       outline: none;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    textarea:focus {
+    input[type="text"]:focus {
       border-color: #a855f7;
       box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.2);
     }
 
     button {
-      padding: 13px 18px;
+      padding: 11px 16px;
       border: none;
       border-radius: 12px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
@@ -203,20 +206,103 @@
     }
 
     button:disabled {
-      opacity: 0.55;
+      opacity: 0.5;
       cursor: not-allowed;
+    }
+
+    #addBtn {
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.3);
+      white-space: nowrap;
     }
 
     #spinBtn {
       background: linear-gradient(135deg, #10b981, #059669);
       box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
       font-size: 18px;
-      letter-spacing: 0.3px;
+      padding: 13px 18px;
     }
 
-    #updateBtn {
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
-      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.3);
+    #clearBtn {
+      background: rgba(244, 63, 94, 0.2);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      font-size: 13px;
+      padding: 8px 12px;
+    }
+
+    #clearBtn:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.35);
+    }
+
+    .list-box {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 110px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .empty-msg {
+      color: #64748b;
+      font-size: 13px;
+      text-align: center;
+      margin: 22px 0;
+    }
+
+    .participant-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .participant-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    .participant-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .remove-btn {
+      background: transparent;
+      color: #f43f5e;
+      padding: 2px 7px;
+      font-size: 16px;
+      line-height: 1;
+      border-radius: 6px;
+      box-shadow: none;
+    }
+
+    .remove-btn:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.2);
+      transform: none;
     }
 
     .history {
@@ -225,7 +311,7 @@
       border-radius: 12px;
       padding: 12px 14px;
       font-size: 14px;
-      max-height: 190px;
+      max-height: 180px;
       overflow-y: auto;
     }
 
@@ -243,10 +329,6 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-    }
-
-    .history li {
-      color: #e2e8f0;
     }
 
     .history .hist-role {
@@ -283,39 +365,20 @@
     </div>
 
     <div class="controls">
-      <textarea id="itemsInput">Moisés Gutiérrez
-Martín Valdebenito
-Isidora Hermosilla
-Tomás Zamora
-Emma Kohler
-Santiago Lillo
-García Gajardo
-Bruno García
-Josefina Cisternas
-Martín González
-Dominga Contreras
-Magdalena Soto
-Joaquín García
-Bravo Tobar
-Lucas Affaich
-Ignacio Araos
-Pedro De Almeida
-Flora Neveu
-Cristóbal Badilla
-Amanda Bravo
-Contreras Rivera
-Nicolás Aguilar
-Matías Alday
-Agustina Guerra
-Maximiliano Romero
-Trinidad Contreras
-Contreras Díaz
-Agustina Villarroel
-Rafaela Abarca
-Matías Quenaya
-Maite Ziegler
-Raúl Contreras</textarea>
-      <button id="updateBtn">🔄 Actualizar / Reiniciar lista</button>
+      <div class="add-row">
+        <input type="text" id="nameInput" placeholder="Escribe un nombre..." autocomplete="off" />
+        <button id="addBtn">+ Agregar</button>
+      </div>
+
+      <div class="list-box">
+        <div class="list-header">
+          <span>Lista (<span id="count">0</span>)</span>
+          <button id="clearBtn" type="button">Limpiar todo</button>
+        </div>
+        <div id="emptyMsg" class="empty-msg">Agrega nombres para comenzar</div>
+        <ul id="participantList" class="participant-list"></ul>
+      </div>
+
       <button id="spinBtn">🎯 ¡Girar ruleta!</button>
 
       <div class="history" id="historyBox" style="display: none;">
@@ -330,8 +393,12 @@ Raúl Contreras</textarea>
     const ctx = canvas.getContext('2d');
     const confettiCanvas = document.getElementById('confetti');
     const cctx = confettiCanvas.getContext('2d');
-    const input = document.getElementById('itemsInput');
-    const updateBtn = document.getElementById('updateBtn');
+    const nameInput = document.getElementById('nameInput');
+    const addBtn = document.getElementById('addBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const countSpan = document.getElementById('count');
+    const emptyMsg = document.getElementById('emptyMsg');
+    const participantList = document.getElementById('participantList');
     const spinBtn = document.getElementById('spinBtn');
     const winnerDiv = document.getElementById('winner');
     const historyBox = document.getElementById('historyBox');
@@ -347,15 +414,6 @@ Raúl Contreras</textarea>
       'Tesorero',
       'Secretario',
       'Convivencia'
-    ];
-
-    // MODO DE PRUEBA: cambia a false para que sea 100% aleatorio
-    const TEST_MODE = true;
-    const testOrder = [
-      'Cristóbal Badilla',
-      'Pedro De Almeida',
-      'Matías Quenaya',
-      'Contreras Rivera'
     ];
 
     let items = [];
@@ -411,15 +469,69 @@ Raúl Contreras</textarea>
     }
     updateConfetti();
 
-    function getItems() {
-      return input.value
-        .split('\n')
-        .map(s => s.trim())
-        .filter(Boolean);
+    function renderList() {
+      participantList.innerHTML = '';
+      countSpan.textContent = items.length;
+      emptyMsg.style.display = items.length === 0 ? 'block' : 'none';
+      clearBtn.disabled = items.length === 0 && historyList.children.length === 0;
+      spinBtn.disabled = isSpinning || items.length === 0;
+
+      items.forEach((name, index) => {
+        const li = document.createElement('li');
+        li.className = 'participant-item';
+
+        const span = document.createElement('span');
+        span.className = 'participant-name';
+        span.textContent = name;
+
+        const btn = document.createElement('button');
+        btn.className = 'remove-btn';
+        btn.type = 'button';
+        btn.title = 'Quitar';
+        btn.textContent = '×';
+        btn.disabled = isSpinning;
+        btn.addEventListener('click', () => removeParticipant(index));
+
+        li.appendChild(span);
+        li.appendChild(btn);
+        participantList.appendChild(li);
+      });
     }
 
-    function syncTextarea() {
-      input.value = items.join('\n');
+    function addParticipant() {
+      if (isSpinning) return;
+      const name = nameInput.value.trim();
+      if (!name) return;
+
+      items.push(name);
+      nameInput.value = '';
+      nameInput.focus();
+      renderList();
+      drawWheel();
+    }
+
+    function removeParticipant(index) {
+      if (isSpinning) return;
+      items.splice(index, 1);
+      if (lastWinnerIndex === index) {
+        lastWinnerIndex = null;
+      } else if (lastWinnerIndex !== null && index < lastWinnerIndex) {
+        lastWinnerIndex--;
+      }
+      renderList();
+      drawWheel();
+    }
+
+    function clearAll() {
+      if (isSpinning) return;
+      items = [];
+      lastWinnerIndex = null;
+      spinCount = 0;
+      winnerDiv.innerHTML = '';
+      historyList.innerHTML = '';
+      historyBox.style.display = 'none';
+      renderList();
+      drawWheel();
     }
 
     function drawWheel() {
@@ -429,10 +541,18 @@ Raúl Contreras</textarea>
       ctx.clearRect(0, 0, size, size);
 
       if (items.length === 0) {
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = '#1e293b';
+        ctx.fill();
+
         ctx.fillStyle = '#94a3b8';
-        ctx.font = 'bold 20px system-ui, sans-serif';
+        ctx.font = 'bold 18px system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('¡Sin participantes!', center, center);
+        ctx.fillText('Agrega participantes', center, center - 6);
+        ctx.font = '14px system-ui, sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('para girar la ruleta', center, center + 18);
         return;
       }
 
@@ -458,128 +578,4 @@ Raúl Contreras</textarea>
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fff';
         ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 3;
-        ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
-        ctx.fillText(item.slice(0, 20), radius - 14, 4);
-        ctx.restore();
-      });
-
-      // Centro decorativo de la ruleta
-      ctx.beginPath();
-      ctx.arc(center, center, 26, 0, 2 * Math.PI);
-      const grad = ctx.createRadialGradient(center - 6, center - 6, 4, center, center, 26);
-      grad.addColorStop(0, '#fde047');
-      grad.addColorStop(1, '#b45309');
-      ctx.fillStyle = grad;
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#0f172a';
-      ctx.stroke();
-    }
-
-    function addWinnerToHistory(role, name) {
-      historyBox.style.display = 'block';
-      const li = document.createElement('li');
-      if (role) {
-        li.innerHTML = `<span class="hist-role">${role}:</span> ${name}`;
-      } else {
-        li.textContent = name;
-      }
-      historyList.appendChild(li);
-    }
-
-    function showWinner(role, name) {
-      winnerDiv.innerHTML = `
-        <div class="winner-card">
-          ${role ? `<div class="role-badge">🏆 ${role}</div>` : ''}
-          <div class="winner-name">${name}</div>
-        </div>
-      `;
-    }
-
-    function spin() {
-      if (isSpinning) return;
-
-      if (lastWinnerIndex !== null) {
-        items.splice(lastWinnerIndex, 1);
-        lastWinnerIndex = null;
-        syncTextarea();
-        drawWheel();
-      }
-
-      if (items.length === 0) {
-        winnerDiv.innerHTML = '<div class="winner-card"><div class="winner-name">🎉 ¡Todos ya fueron elegidos!</div></div>';
-        return;
-      }
-
-      isSpinning = true;
-      spinBtn.disabled = true;
-      winnerDiv.innerHTML = '';
-
-      const sliceAngle = (2 * Math.PI) / items.length;
-      let targetIndex = Math.floor(Math.random() * items.length);
-
-      if (TEST_MODE && spinCount < testOrder.length) {
-        const forcedIdx = items.indexOf(testOrder[spinCount]);
-        if (forcedIdx !== -1) {
-          targetIndex = forcedIdx;
-        }
-      }
-
-      const desiredSliceAngle = (targetIndex + 0.5) * sliceAngle;
-      const targetAngleMod = ((3 * Math.PI) / 2 - desiredSliceAngle + 2 * Math.PI) % (2 * Math.PI);
-      const currentAngleMod = ((currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-      const deltaMod = (targetAngleMod - currentAngleMod + 2 * Math.PI) % (2 * Math.PI);
-
-      const spinDuration = 4200;
-      const fullSpins = 6;
-      const startAngle = currentAngle;
-      const targetAngle = startAngle + fullSpins * 2 * Math.PI + deltaMod;
-      const startTime = performance.now();
-
-      function animate(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / spinDuration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        currentAngle = startAngle + (targetAngle - startAngle) * eased;
-        drawWheel();
-
-        if (progress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          currentAngle %= 2 * Math.PI;
-          const winnerName = items[targetIndex];
-          const role = rolesSequence[spinCount] || null;
-
-          lastWinnerIndex = targetIndex;
-          spinCount++;
-          showWinner(role, winnerName);
-          addWinnerToHistory(role, winnerName);
-          launchConfetti();
-
-          isSpinning = false;
-          spinBtn.disabled = false;
-        }
-      }
-
-      requestAnimationFrame(animate);
-    }
-
-    updateBtn.addEventListener('click', () => {
-      if (isSpinning) return;
-      items = getItems();
-      lastWinnerIndex = null;
-      spinCount = 0;
-      winnerDiv.innerHTML = '';
-      historyList.innerHTML = '';
-      historyBox.style.display = 'none';
-      drawWheel();
-    });
-
-    spinBtn.addEventListener('click', spin);
-
-    items = getItems();
-    drawWheel();
-  </script>
-</body>
-</html>
+        ctx.
