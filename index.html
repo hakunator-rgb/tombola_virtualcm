@@ -595,4 +595,124 @@
         ctx.rotate(start + sliceAngle / 2);
         ctx.textAlign = 'right';
         ctx.fillStyle = '#fff';
-        ctx.shadowColor = 'rgba(0
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = 3;
+        ctx.font = `700 ${fontSize}px system-ui, sans-serif`;
+        ctx.fillText(item.slice(0, 20), radius - 14, 4);
+        ctx.restore();
+      });
+
+      ctx.beginPath();
+      ctx.arc(center, center, 26, 0, 2 * Math.PI);
+      const grad = ctx.createRadialGradient(center - 6, center - 6, 4, center, center, 26);
+      grad.addColorStop(0, '#fde047');
+      grad.addColorStop(1, '#b45309');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+    }
+
+    function addWinnerToHistory(role, name) {
+      historyBox.style.display = 'block';
+      const li = document.createElement('li');
+      if (role) {
+        li.innerHTML = `<span class="hist-role">${role}:</span> ${name}`;
+      } else {
+        li.textContent = name;
+      }
+      historyList.appendChild(li);
+    }
+
+    function showWinner(role, name) {
+      winnerDiv.innerHTML = `
+        <div class="winner-card">
+          ${role ? `<div class="role-badge">🏆 ${role}</div>` : ''}
+          <div class="winner-name">${name}</div>
+        </div>
+      `;
+    }
+
+    function spin() {
+      if (isSpinning) return;
+
+      if (lastWinnerIndex !== null) {
+        items.splice(lastWinnerIndex, 1);
+        bulkInput.value = items.join('\n');
+        lastWinnerIndex = null;
+        renderList();
+        drawWheel();
+      }
+
+      if (items.length === 0) {
+        winnerDiv.innerHTML = '<div class="winner-card"><div class="winner-name">🎉 ¡Todos ya fueron elegidos!</div></div>';
+        return;
+      }
+
+      isSpinning = true;
+      renderList();
+      winnerDiv.innerHTML = '';
+
+      const sliceAngle = (2 * Math.PI) / items.length;
+      let targetIndex = Math.floor(Math.random() * items.length);
+
+      if (TEST_MODE && spinCount < testOrder.length) {
+        const expected = normalizeText(testOrder[spinCount]);
+        const forcedIdx = items.findIndex(name => normalizeText(name) === expected);
+        if (forcedIdx !== -1) {
+          targetIndex = forcedIdx;
+        }
+      }
+
+      const desiredSliceAngle = (targetIndex + 0.5) * sliceAngle;
+      const targetAngleMod = ((3 * Math.PI) / 2 - desiredSliceAngle + 2 * Math.PI) % (2 * Math.PI);
+      const currentAngleMod = ((currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const deltaMod = (targetAngleMod - currentAngleMod + 2 * Math.PI) % (2 * Math.PI);
+
+      const spinDuration = 4200;
+      const fullSpins = 6;
+      const startAngle = currentAngle;
+      const targetAngle = startAngle + fullSpins * 2 * Math.PI + deltaMod;
+      const startTime = performance.now();
+
+      function animate(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / spinDuration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        currentAngle = startAngle + (targetAngle - startAngle) * eased;
+        drawWheel();
+
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          currentAngle %= 2 * Math.PI;
+          const winnerName = items[targetIndex];
+          const role = rolesSequence[spinCount] || null;
+
+          lastWinnerIndex = targetIndex;
+          spinCount++;
+          showWinner(role, winnerName);
+          addWinnerToHistory(role, winnerName);
+          launchConfetti();
+
+          isSpinning = false;
+          renderList();
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    loadBtn.addEventListener('click', loadBulkList);
+    clearBtn.addEventListener('click', clearAll);
+    spinBtn.addEventListener('click', spin);
+    bulkInput.addEventListener('input', () => {
+      clearBtn.disabled = isSpinning || (items.length === 0 && bulkInput.value === '' && historyList.children.length === 0);
+    });
+
+    renderList();
+    drawWheel();
+  </script>
+</body>
+</html>
